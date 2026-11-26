@@ -4,21 +4,14 @@
    ========================================================= */
 
 // SUPABASE_CONFIG
-// Ready for Step 3: replace localStorage calls in dataService with Supabase.
-// Example:
-// const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-// const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
-// const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-// Then update dataService methods to query/insert into your tables:
-// - consultations (or keep static)
-// - appointments: { ref, consultation_id, consultation_name, fee_da, date, time, full_name, age, phone, visit_type, note, created_at }
+const SUPABASE_URL = "https://jjegvdpmmbbsfjctmilb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lJW1c4Icp8eQAENVqwkwcA_ImdJ6wub";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 (() => {
   "use strict";
 
   // ---------- Constants ----------
-  const STORAGE_KEY = "cabinet_sante_dz_appointments_v1";
-  const REF_COUNTER_KEY = "cabinet_sante_dz_ref_counter_v1";
 
   const CONSULTATIONS = [
     { id: "consultation-generale", name: "Consultation Générale", fee: 1500, duration: "20 min", icon: "stethoscope" },
@@ -160,72 +153,95 @@
     }
   }
 
-  // ---------- Data Service (localStorage now, Supabase-ready) ----------
+  function mapAppointmentRow(row) {
+    if (!row) return null;
+    return {
+      id: row.id,
+      ref: row.ref,
+      status: row.status || "confirmed",
+      createdAt: row.created_at,
+      consultationId: row.consultation_id,
+      consultationName: row.consultation_name,
+      fee: row.fee_da,
+      date: row.date,
+      time: String(row.time || "").slice(0, 5),
+      fullName: row.full_name,
+      age: row.age,
+      phone: row.phone,
+      visitType: row.visit_type,
+      note: row.note || ""
+    };
+  }
+
+  // ---------- Data Service (Supabase) ----------
   const dataService = {
     async getConsultations() {
-      // SUPABASE_CONFIG: replace with supabase.from('consultations').select('*')
       return structuredClone(CONSULTATIONS);
     },
 
-    async getAppointments() {
-      // SUPABASE_CONFIG: replace with supabase.from('appointments').select('*')
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    },
-
-    async saveAppointments(appointments) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
-    },
-
     async getBookedSlots(date) {
-      // SUPABASE_CONFIG: replace with supabase.from('appointments').select('time').eq('date', date)
-      const appointments = await this.getAppointments();
-      return appointments
-        .filter((a) => a.date === date && a.status !== "cancelled")
-        .map((a) => a.time);
+      const { data, error } = await supabaseClient
+        .from("appointments")
+        .select("time,status")
+        .eq("date", date)
+        .neq("status", "cancelled");
+      if (error) throw error;
+      return (data || []).map((r) => String(r.time).slice(0, 5));
     },
 
     async createAppointment(payload) {
-      // SUPABASE_CONFIG: replace with supabase.from('appointments').insert(payload).select().single()
-      const appointments = await this.getAppointments();
-      const conflict = appointments.some(
-        (a) => a.date === payload.date && a.time === payload.time && a.status !== "cancelled"
-      );
-      if (conflict) {
-        const err = new Error("SLOT_TAKEN");
-        err.code = "SLOT_TAKEN";
-        throw err;
+      const baseRef = `RDV-${Math.floor(100 + Math.random() * 900)}`;
+      let lastError = null;
+
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const ref = attempt === 0 ? baseRef : `RDV-${Math.floor(100 + Math.random() * 9000)}`;
+        const row = {
+          ref,
+          consultation_id: payload.consultationId,
+          consultation_name: payload.consultationName,
+          fee_da: payload.fee,
+          date: payload.date,
+          time: payload.time,
+          full_name: payload.fullName,
+          age: payload.age,
+          phone: payload.phone,
+          visit_type: payload.visitType,
+          note: payload.note || null,
+          status: "confirmed"
+        };
+
+        const { data, error } = await supabaseClient
+          .from("appointments")
+          .insert(row)
+          .select()
+          .single();
+
+        if (!error) return mapAppointmentRow(data);
+        lastError = error;
+
+        // Unique slot conflict (date,time) where status != cancelled
+        if (error.code === "23505") {
+          const msg = String(error.message || "").toLowerCase();
+          if (msg.includes("ref")) continue;
+          const err = new Error("SLOT_TAKEN");
+          err.code = "SLOT_TAKEN";
+          throw err;
+        }
+        throw error;
       }
-
-      const appointment = {
-        id: uid(),
-        ref: generateRef(),
-        status: "confirmed",
-        createdAt: new Date().toISOString(),
-        ...payload
-      };
-
-      // Ensure unique ref (unlikely collision, but safe)
-      const refs = new Set(appointments.map((a) => a.ref));
-      while (refs.has(appointment.ref)) {
-        appointment.ref = generateRef();
-      }
-
-      appointments.push(appointment);
-      await this.saveAppointments(appointments);
-      return appointment;
+      throw lastError || new Error("CREATE_FAILED");
     },
 
     async lookupRdv(ref) {
-      // SUPABASE_CONFIG: replace with supabase.from('appointments').select('*').eq('ref', ref).maybeSingle()
-      const appointments = await this.getAppointments();
       const needle = String(ref || "").trim().toUpperCase();
-      return appointments.find((a) => String(a.ref).toUpperCase() === needle) || null;
+      if (!needle) return null;
+      const { data, error } = await supabaseClient
+        .from("appointments")
+        .select("*")
+        .eq("ref", needle)
+        .maybeSingle();
+      if (error) throw error;
+      return mapAppointmentRow(data);
     }
   };
 
@@ -416,11 +432,13 @@
       return;
     }
     const visitLabel = appointment.visitType === "followup" ? "Suivi / Contrôle" : "Première visite";
+    const statusLabels = { confirmed: "Confirmé", completed: "Terminé", cancelled: "Annulé", no_show: "Absent" };
+    const statusLabel = statusLabels[appointment.status] || "Confirmé";
     dom.lookupResult.innerHTML = `
       <div class="lookup-found">
         <div class="lookup-found-head">
           <span class="lookup-ref">${escapeHTML(appointment.ref)}</span>
-          <span class="lookup-status">Confirmé</span>
+          <span class="lookup-status">${escapeHTML(statusLabel)}</span>
         </div>
         <div class="lookup-details">
           <div><span>Patient :</span> ${escapeHTML(appointment.fullName)}</div>
@@ -651,7 +669,8 @@
         await syncDateAndSlots("");
       } else {
         console.error(err);
-        setFormFeedback("Une erreur est survenue lors de l'enregistrement. Veuillez réessayer.", "error");
+        const msg = err && err.message ? ` (${err.message})` : "";
+        setFormFeedback("Une erreur est survenue lors de l'enregistrement. Veuillez réessayer." + msg, "error");
       }
     } finally {
       dom.submitBtn.disabled = false;
