@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cabinet Santé DZ — Prise de Rendez-vous</title>
+  <meta name="description" content="Prenez rendez-vous au Cabinet Santé DZ, Dr. Mansouri, Batna. Consultation générale, pédiatrie, suivi et certificat médical.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <i data-lucide="stethoscope"></i>
+          </div>
+          <div class="brand-text">
+            <p class="brand-kicker">Cabinet médical privé</p>
+            <h1 class="brand-name">Cabinet Santé DZ</h1>
+            <div class="brand-meta">
+              <span class="meta-badge">
+                <i data-lucide="map-pin"></i>
+                Dr. Mansouri · Batna City
+              </span>
+              <span class="meta-badge subtle">
+                <i data-lucide="clock-3"></i>
+                Lun–Jeu &amp; Sam · 08:30–17:00
+              </span>
+            </div>
+          </div>
+        </div>
+        <a class="admin-link" href="./admin.html">
+          <i data-lucide="shield"></i>
+          <span>Reception Admin</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="container main-grid">
+      <section class="booking-column" aria-labelledby="booking-title">
+        <div class="section-intro">
+          <p class="eyebrow">Prise de rendez-vous</p>
+          <h2 id="booking-title">Un parcours simple, calme et rapide.</h2>
+          <p class="intro-copy">Choisissez votre consultation, sélectionnez un créneau disponible, puis recevez votre fiche de rendez-vous imprimable.</p>
+        </div>
+
+        <div class="card step-card">
+          <div class="step-head">
+            <span class="step-num">01</span>
+            <div>
+              <h3>Type de consultation</h3>
+              <p class="step-desc">Tarifs clairs en dinars algériens (DA).</p>
+            </div>
+          </div>
+          <div id="consultation-list" class="consultation-grid" role="radiogroup" aria-label="Type de consultation"></div>
+        </div>
+
+        <div class="card step-card">
+          <div class="step-head">
+            <span class="step-num">02</span>
+            <div>
+              <h3>Date et créneau</h3>
+              <p class="step-desc">Créneaux de 20 minutes. Fermé le vendredi. Les créneaux passés ou réservés sont indisponibles.</p>
+            </div>
+          </div>
+
+          <div class="date-field">
+            <label for="date-input" class="field-label">Date du rendez-vous</label>
+            <div class="input-wrap">
+              <i data-lucide="calendar-days"></i>
+              <input type="date" id="date-input" class="field-input">
+            </div>
+            <p id="date-hint" class="field-hint">Sélectionnez un jour ouvrable à partir d'aujourd'hui.</p>
+          </div>
+
+          <div class="slots-block">
+            <div class="slots-period">
+              <div class="period-head">
+                <span class="period-title"><i data-lucide="sunrise"></i> Matin</span>
+                <span class="period-time">08:30 – 12:00</span>
+              </div>
+              <div id="slots-morning" class="slots-grid" aria-live="polite"></div>
+            </div>
+            <div class="slots-period">
+              <div class="period-head">
+                <span class="period-title"><i data-lucide="sunset"></i> Après-midi</span>
+                <span class="period-time">13:30 – 17:00</span>
+              </div>
+              <div id="slots-afternoon" class="slots-grid" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card step-card">
+          <div class="step-head">
+            <span class="step-num">03</span>
+            <div>
+              <h3>Informations patient</h3>
+              <p class="step-desc">Vos informations restent locales dans cette version de démonstration.</p>
+            </div>
+          </div>
+
+          <form id="booking-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="full-name" class="field-label">Nom complet</label>
+                <div class="input-wrap">
+                  <i data-lucide="user"></i>
+                  <input type="text" id="full-name" class="field-input" autocomplete="name" placeholder="Ex. Amina Benali" required>
+                </div>
+                <p class="field-error" data-error-for="full-name"></p>
+              </div>
+
+              <div class="field">
+                <label for="age" class="field-label">Âge</label>
+                <div class="input-wrap">
+                  <i data-lucide="calendar"></i>
+                  <input type="number" id="age" class="field-input" min="0" max="120" inputmode="numeric" placeholder="Ex. 32" required>
+                </div>
+                <p class="field-error" data-error-for="age"></p>
+              </div>
+
+              <div class="field field-span-2">
+                <label for="phone" class="field-label">Téléphone mobile</label>
+                <div class="input-wrap">
+                  <i data-lucide="phone"></i>
+                  <input type="tel" id="phone" class="field-input" inputmode="numeric" autocomplete="tel" placeholder="05 XX XX XX XX" maxlength="10" required>
+                </div>
+                <p class="field-hint">Numéro algérien à 10 chiffres commençant par 05, 06 ou 07.</p>
+                <p class="field-error" data-error-for="phone"></p>
+              </div>
+
+              <div class="field field-span-2">
+                <span class="field-label">Type de visite</span>
+                <div class="visit-toggle" role="radiogroup" aria-label="Type de visite">
+                  <label class="toggle-option">
+                    <input type="radio" name="visit-type" value="first" checked>
+                    <span class="toggle-ui"><i data-lucide="sparkles"></i> Première visite</span>
+                  </label>
+                  <label class="toggle-option">
+                    <input type="radio" name="visit-type" value="followup">
+                    <span class="toggle-ui"><i data-lucide="history"></i> Suivi / Contrôle</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field field-span-2">
+                <label for="note" class="field-label">Note courte <span class="optional">(optionnel)</span></label>
+                <div class="input-wrap textarea-wrap">
+                  <i data-lucide="file-text"></i>
+                  <textarea id="note" class="field-input" rows="3" maxlength="180" placeholder="Motif bref, symptôme ou précision utile..."></textarea>
+                </div>
+                <div class="hint-row">
+                  <p class="field-hint">Visible sur la fiche de rendez-vous.</p>
+                  <p class="char-count"><span id="note-count">0</span>/180</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+
+            <div class="form-actions">
+              <div class="selection-summary" id="selection-summary">
+                <span class="summary-label">Sélection</span>
+                <span class="summary-value">Choisissez une consultation et un créneau.</span>
+              </div>
+              <button type="submit" class="btn-primary" id="submit-btn">
+                <i data-lucide="calendar-check-2"></i>
+                <span>Confirmer le rendez-vous</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <aside class="side-column" aria-label="Fiche et recherche">
+        <div class="card lookup-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Suivi</p>
+              <h3>Vérifier mon RDV</h3>
+            </div>
+            <div class="head-icon"><i data-lucide="search"></i></div>
+          </div>
+          <p class="card-copy">Entrez votre code de référence pour retrouver votre rendez-vous.</p>
+          <form id="lookup-form" class="lookup-form" novalidate>
+            <label for="lookup-code" class="sr-only">Code de référence</label>
+            <div class="lookup-row">
+              <div class="input-wrap">
+                <i data-lucide="ticket"></i>
+                <input type="text" id="lookup-code" class="field-input mono-input" placeholder="RDV-512" autocomplete="off" spellcheck="false">
+              </div>
+              <button type="submit" class="btn-secondary">Rechercher</button>
+            </div>
+          </form>
+          <div id="lookup-result" class="lookup-result" aria-live="polite"></div>
+        </div>
+
+        <div class="card slip-card" id="slip-card">
+          <div class="card-head slip-head">
+            <div>
+              <p class="eyebrow">Fiche de rendez-vous</p>
+              <h3>Appointment Slip</h3>
+            </div>
+            <button type="button" class="btn-ghost" id="print-slip-btn" disabled>
+              <i data-lucide="printer"></i>
+              <span>Imprimer</span>
+            </button>
+          </div>
+
+          <div id="slip-empty" class="slip-empty">
+            <div class="empty-icon"><i data-lucide="clipboard-list"></i></div>
+            <p class="empty-title">Aucun rendez-vous confirmé</p>
+            <p class="empty-copy">Votre fiche apparaîtra ici après confirmation, prête à être imprimée.</p>
+          </div>
+
+          <div id="slip-content" class="slip-content hidden" aria-live="polite">
+            <div class="slip-top">
+              <div>
+                <p class="slip-clinic">Cabinet Santé DZ</p>
+                <p class="slip-doctor">Dr. Mansouri · Batna City, Algeria</p>
+              </div>
+              <div class="slip-ref">
+                <span class="ref-label">Référence</span>
+                <span class="ref-code" id="slip-ref">RDV-000</span>
+              </div>
+            </div>
+            <div class="slip-grid">
+              <div class="slip-item">
+                <span class="slip-label">Patient</span>
+                <span class="slip-value" id="slip-patient"></span>
+              </div>
+              <div class="slip-item">
+                <span class="slip-label">Âge</span>
+                <span class="slip-value" id="slip-age"></span>
+              </div>
+              <div class="slip-item">
+                <span class="slip-label">Téléphone</span>
+                <span class="slip-value" id="slip-phone"></span>
+              </div>
+              <div class="slip-item">
+                <span class="slip-label">Visite</span>
+                <span class="slip-value" id="slip-visit"></span>
+              </div>
+              <div class="slip-item">
+                <span class="slip-label">Consultation</span>
+                <span class="slip-value" id="slip-consultation"></span>
+              </div>
+              <div class="slip-item">
+                <span class="slip-label">Tarif</span>
+                <span class="slip-value" id="slip-fee"></span>
+              </div>
+              <div class="slip-item">
+                <span class="slip-label">Date</span>
+                <span class="slip-value" id="slip-date"></span>
+              </div>
+              <div class="slip-item">
+                <span class="slip-label">Heure</span>
+                <span class="slip-value" id="slip-time"></span>
+              </div>
+              <div class="slip-item slip-item-full" id="slip-note-row">
+                <span class="slip-label">Note</span>
+                <span class="slip-value" id="slip-note"></span>
+              </div>
+            </div>
+            <div class="slip-footer">
+              <p><i data-lucide="info"></i> Merci d'arriver 10 minutes avant l'heure du rendez-vous.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card info-card">
+          <div class="info-row">
+            <div class="info-icon"><i data-lucide="shield-check"></i></div>
+            <div>
+              <p class="info-title">Cabinet privé local</p>
+              <p class="info-text">Un seul cabinet à Batna. Les rendez-vous sont gérés localement pour une prise en charge rapide.</p>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-icon"><i data-lucide="calendar-x-2"></i></div>
+            <div>
+              <p class="info-title">Vendredi fermé</p>
+              <p class="info-text">Les consultations sont disponibles les autres jours, selon les créneaux ouverts.</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>© <span id="footer-year"></span> Cabinet Santé DZ · Dr. Mansouri · Batna City, Algeria</p>
+        <p class="footer-note">Application de démonstration locale — prête pour intégration Supabase.</p>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
